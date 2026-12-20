@@ -5,7 +5,7 @@ Mateo Petel · December 2026 manuscript
 
 > What will the system permit under the rules now in force? What will it still do by virtue of decisions already taken?
 
-[Read online](https://fraware.github.io/On-Security/editions/2026-12/) · [Read on GitHub](docs/editions/2026-12/on-security.md) · [PDF](docs/editions/2026-12/on-security.pdf) · [Collected Works](https://fraware.github.io/On-Security/)
+[Read online](https://fraware.github.io/On-Security/) · [Read on GitHub](docs/editions/2026-12/on-security.md) · [PDF](docs/editions/2026-12/on-security.pdf)
 
 The manuscript examines how authority extends through changes to software and to the institutions responsible for it. The five parts lead to fifteen principles of security and a formal appendix. The bibliography links to 121 sources.
 
@@ -37,8 +37,4 @@ Open http://127.0.0.1:8000/ for a local preview. The build uses the Python stand
 
 GitHub Pages serves the root of the `gh-pages` branch. The `main` branch is the editorial source. Each release places the exact Git tree from `main:docs` at the root of `gh-pages`. Preserve the previous release as the parent of each new release commit. Verify that both trees match and check the Pages deployment in [Actions](https://github.com/fraware/On-Security/actions).
 
-For a revised text, add a dated directory under `docs/editions/` and retain the earlier files and their anchors. Update the catalogue and search index to identify each version. Record the changes at the edition record and test an earlier citation alongside the new version.
-
-## Credits
-
-The illustration of the Alps was generated with AI. The cover ornaments are geometric SVG drawings. [Inter](docs/assets/inter-license.txt) is distributed under the SIL Open Font License.
+For a revised text, add a dated directory under `docs/editions/` and retain the earlier files and their anchors. Update the reading page and search index to identify each version. Record the changes at the edition record and test an earlier citation alongside the new version.

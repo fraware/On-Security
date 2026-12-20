@@ -25,7 +25,7 @@ class Links(HTMLParser):
             if k=='id':
                 assert v not in self.keys,v
                 self.keys.add(v)
-            if k in ('href','src'):
+            if k in ('href','src','data-index'):
                 self.urls.append(v)
 docs={}
 for file in root.rglob('index.html'):
@@ -35,6 +35,8 @@ for file in root.rglob('index.html'):
     docs[name].close()
 index=json.loads((root/'assets/search.json').read_text(encoding='utf-8'))
 assert len(set(e['url'] for e in index))==len(index)
+assert docs['/'].keys == docs[edition].keys, 'Reader anchors differ'
+assert len(index) == 390, 'Check the title and all 389 manuscript entries'
 docs['/'].urls.extend(e['url'] for e in index)
 count=0
 for name,page in docs.items():
