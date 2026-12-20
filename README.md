@@ -33,4 +33,12 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 
 Open http://127.0.0.1:8000/ for a local preview. The build uses the Python standard library. The manuscript and bibliography are ordinary HTML. Search runs in the browser. Text size and an optional bookmark are stored locally on the reading device.
 
+## Publishing a revision
+
+GitHub Pages serves the root of the `gh-pages` branch. The `main` branch is the editorial source. Each release places the exact Git tree from `main:docs` at the root of `gh-pages`. Preserve the previous release as the parent of each new release commit. Verify that both trees match and check the Pages deployment in [Actions](https://github.com/fraware/On-Security/actions).
+
+For a revised text, add a dated directory under `docs/editions/` and retain the earlier files and their anchors. Update the catalogue and search index to identify each version. Record the changes at the edition record and test an earlier citation alongside the new version.
+
+## Credits
+
 The illustration of the Alps was generated with AI. The cover ornaments are geometric SVG drawings. [Inter](docs/assets/inter-license.txt) is distributed under the SIL Open Font License.
