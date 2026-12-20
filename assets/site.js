@@ -1,10 +1,7 @@
 'use strict';
 const one = (selector, root=document) => root.querySelector(selector);
 const all = (selector, root=document) => Array.from(root.querySelectorAll(selector));
-// Resolve links from the script's location for project sites and custom domains.
-const root = new URL('../',document.currentScript.src);
-const searchIndex = new URL(document.currentScript.dataset.index,document.baseURI);
-const edition = new URL('editions/2026-12/',root).href;
+const edition = one('link[rel="canonical"]')?.href;
 const storageKey = 'reading:' + edition;
 const storage = {
   read(key) { try {return localStorage.getItem(key);} catch {return null;} },
@@ -34,17 +31,14 @@ function current(nodes=blocks) {
 function headingFor(target) {
   return headings.filter(h=>h===target || h.compareDocumentPosition(target)&Node.DOCUMENT_POSITION_FOLLOWING).at(-1);
 }
-const search=one('#search'), input=one('#query');
 for (const el of all('[data-open]')) {
   if (!window.HTMLDialogElement?.prototype.showModal) continue;
-  el.hidden=false;
   el.onclick=event=>{
     if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
     event.preventDefault();
     const modal=document.getElementById(el.dataset.open);
     modal.showModal();
     modal.scrollTop=0;
-    if(el.dataset.open==='search'){ input.focus(); input.select(); loadIndex(); }
   };
 }
 for(const dlg of all('dialog')){
@@ -57,57 +51,12 @@ for(const dlg of all('dialog')){
     }
   });
 }
-document.addEventListener('keydown',e=>{
-  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!one('dialog[open]')) {
-    e.preventDefault();one('.searchbutton').click();
-  }
-});
-let index;
-async function loadIndex(){
-  if(!index){
-    one('#status').textContent='Opening the index…';
-    try {
-      const result=await fetch(searchIndex);
-      if(!result.ok) throw Error();
-      index=await result.json();
-    } catch {one('#status').textContent='Search is unavailable. Reopen this window to retry.';return;}
-  }
-  showResults();
-}
-function showResults(){
-  if(!index)return;
-  const query=input.value.trim().toLowerCase(), list=one('#results');
-  list.replaceChildren();
-  const data=query?index.filter(item=>(item.text||item.label).toLowerCase().includes(query)||
-    (item.url.startsWith('#')&&item.label.toLowerCase().includes(query))):index.filter(i=>i.url.startsWith('#')||['#principles','#formal','#sources'].some(x=>i.url.endsWith(x)));
-  one('#status').textContent=query?data.length+' '+(data.length===1?'match':'matches'):'Reading paths';
-  for(const item of data){
-    const a=document.createElement('a');a.href=reader ? new URL(item.url,root).hash : new URL(item.url,root).href;a.textContent=item.label;
-    if(item.text){
-      const excerpt=document.createElement('span');
-      const pos=query?item.text.toLowerCase().indexOf(query):-1;
-      if(pos===-1) excerpt.textContent=item.text;
-      else {
-        const stop=pos+query.length;
-        const emphasis=document.createElement('mark');
-        emphasis.textContent=item.text.slice(pos,stop);
-        excerpt.append((pos>60?'…':'')+item.text.slice(Math.max(0,pos-60),pos),emphasis,
-          item.text.slice(stop,stop+90)+(item.text.length>stop+90?'…':''));
-      }
-      a.append(excerpt);
-    }
-    list.append(a);
-  }
-  search.scrollTop=0;
-}
-input.addEventListener('input',showResults);
-input.addEventListener('keydown',e=>{ if(e.key==='Enter')one('#results a')?.click(); });
 async function copy(value,success){
   try{await navigator.clipboard.writeText(value);one('#copied').textContent=success;}
   catch{one('#copied').textContent='Select the text above to copy it manually.';}
 }
 function citation(target){
-  const address=new URL(one('link[rel="canonical"]').href);
+  const address=new URL(edition);
   let loc='';
   if (target){
     address.hash=target.id;
@@ -118,7 +67,7 @@ function citation(target){
     else if(target.id.match(/-p\d+$/))loc+=', paragraph '+target.id.split('-p').at(-1);
     loc=' '+loc.replace(/\s+/g,' ')+'.';
   }
-  const text='Petel, Mateo. On Security. Foundations of security in the age of artificial intelligence. December 2026 manuscript.'+loc+' '+address.href;
+  const text=reader.dataset.citation+loc+' '+address.href;
   one('#cite-text').textContent=text;
   one('#ct').textContent=target?'Cite this passage':'Cite this manuscript';
   one('#copied').textContent='';
@@ -136,14 +85,14 @@ function showPlace(){
   all('.resume').forEach(box=>{
     box.replaceChildren();if(!place)return;
     const link=document.createElement('a'),clear=document.createElement('button');
-    link.href=(reader?'':edition)+'#'+encodeURIComponent(place);
+    link.href='#'+encodeURIComponent(place);
     link.textContent='Resume reading';
     clear.textContent='Clear bookmark';
     clear.onclick=()=>{storage.set(storageKey,'');showPlace();update();};
     box.append(link,clear);
   });
 }
-showPlace();
+if(reader)showPlace();
 function setSize(value) {
   const size=Math.max(16,Math.min(30,value||20.5));
   document.documentElement.style.setProperty('--size',size/16+'rem');
