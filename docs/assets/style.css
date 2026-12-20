@@ -49,10 +49,10 @@ body{font-size:18px;line-height:1.63}.register{font-size:16px;gap:5px;grid-templ
 header{position:sticky;top:0;z-index:2;background:var(--paper)}
 .skip{position:fixed;left:1rem;top:-10rem;background:white;padding:.5rem;z-index:3}
 .skip:focus{top:1rem}
-button,input{color:inherit;font:inherit}
+button{color:inherit;font:inherit}
 button{border:0;background:transparent;padding:0;cursor:pointer;text-underline-offset:.2em}
 button:hover,button:focus-visible,.actions button,.resume a,.record,#source-body a{text-decoration:underline}
-button:focus-visible,input:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .bar button,.bar a,.actions button,.topline button{padding-block:8px}
 .bar{color:var(--soft)}
 .brand{color:var(--ink)}
@@ -69,11 +69,7 @@ html:has(dialog[open]){overflow:hidden}
 .topline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 0 14px;position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--faint)}
 .topline h2{font-size:30px;padding:0;margin:0;border:0}
 .small,.topline button,.resume button,#copied{color:var(--soft);font-size:16px}
-#query{width:100%;margin-top:18px;padding:10px;background:white;border:1px solid var(--soft);border-radius:0}
-#results a,#results span,#source-body .small{display:block}
-#results a{padding:12px 0;border-top:1px solid var(--faint);font-size:20px}
-#results span{color:var(--soft);font-size:17px}
-mark{color:inherit;background:#ddd}
+#source-body .small{display:block}
 .toc a[aria-current]{text-decoration:underline}
 #feedback:not(:empty){position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:6px 16px;font-size:16px}
 @media(hover:none){.anchor{opacity:1;color:var(--soft)}}

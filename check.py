@@ -1,19 +1,23 @@
-"""Local cross-reference, preservation, and search checks. Python 3.10+."""
+"""Local cross-reference, edition and preservation checks. Python 3.10+."""
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 from hashlib import sha256
-import json
+import re
 
 root = Path(__file__).parent / 'docs'
-edition = '/editions/2026-12/'
+original = '/editions/2026-12/'
+edition = '/editions/2026-12-20/'
 hashes = {
-    'md':'9b01db9883391d38a29c61c6b7df307f9a2dd27f1661fe7a219e35a80b1d727c',
-    'pdf':'efcc5dddc5e14f5ab4d22d3d5959855081cd3aecce2c417ca52482150feb075d',
+    root / original[1:] / 'on-security.md': '9b01db9883391d38a29c61c6b7df307f9a2dd27f1661fe7a219e35a80b1d727c',
+    root / edition[1:] / 'on-security.md': '66b0a7d9a8e30dd29ef1264f121a11c23515e3f5498d414aad456e607b338041',
+    root.parent / 'archive/2026-12/on-security.pdf': 'efcc5dddc5e14f5ab4d22d3d5959855081cd3aecce2c417ca52482150feb075d',
 }
-for ext,expected in hashes.items():
-    path=root/edition[1:]/('on-security.'+ext)
-    assert sha256(path.read_bytes()).hexdigest()==expected, path
+for path, expected in hashes.items():
+    assert sha256(path.read_bytes()).hexdigest() == expected, path
+
+assert not list(root.rglob('*.pdf'))
+assert not (root/'assets/search.json').exists()
 
 class Links(HTMLParser):
     def __init__(self):
@@ -25,7 +29,9 @@ class Links(HTMLParser):
             if k=='id':
                 assert v not in self.keys,v
                 self.keys.add(v)
-            if k in ('href','src','data-index'):
+            assert (k,v) not in {('data-open','search'),('name','citation_pdf_url'),('type','search')}
+            if k in ('href','src'):
+                assert not (v.startswith(('./','../')) and '.pdf' in v.lower()), v
                 self.urls.append(v)
 docs={}
 for file in root.rglob('index.html'):
@@ -33,11 +39,21 @@ for file in root.rglob('index.html'):
     docs[name]=Links()
     docs[name].feed(file.read_text(encoding='utf-8'))
     docs[name].close()
-index=json.loads((root/'assets/search.json').read_text(encoding='utf-8'))
-assert len(set(e['url'] for e in index))==len(index)
-assert docs['/'].keys == docs[edition].keys, 'Reader anchors differ'
-assert len(index) == 390, 'Check the title and all 389 manuscript entries'
-docs['/'].urls.extend(e['url'] for e in index)
+assert docs['/'].keys == docs[edition].keys == docs[original].keys
+
+def article(route):
+    page = (root / route[1:] / 'index.html').read_text(encoding='utf-8')
+    version = original if route == original else edition
+    assert f'rel="canonical" href="https://fraware.github.io/On-Security{version}"' in page
+    assert 'id="search"' not in page
+    return page.split('<article id="text"', 1)[1].split('>', 1)[1].split('</article>', 1)[0]
+
+current = article(edition)
+previous = article(original)
+assert article('/') == current
+opening = re.compile(r'<p id="opening-p1" class="bodytext">.*?</p>')
+assert current != previous and opening.sub('', current) == opening.sub('', previous)
+assert len(re.findall(r'<(?:p|h2|h3) id=', current)) == 389
 count=0
 for name,page in docs.items():
     for href in page.urls:
@@ -50,4 +66,4 @@ for name,page in docs.items():
         if point.fragment:assert point.fragment in docs[route].keys,href
 for prefix,n in [('s',22),('principle-',15),('ref-',121)]:
     assert all(prefix+str(i) in docs[edition].keys for i in range(1,n+1))
-print('Checked',count,'internal links and',len(index),'search entries. Both preserved files match.')
+print('Checked',count,'internal links. Only the opening paragraph differs across editions.')
