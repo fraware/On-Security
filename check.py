@@ -9,14 +9,15 @@ root = Path(__file__).parent / 'docs'
 original = '/editions/2026-12/'
 edition = '/editions/2026-12-20/'
 hashes = {
-    root / original[1:] / 'on-security.md': '9b01db9883391d38a29c61c6b7df307f9a2dd27f1661fe7a219e35a80b1d727c',
-    root / edition[1:] / 'on-security.md': '66b0a7d9a8e30dd29ef1264f121a11c23515e3f5498d414aad456e607b338041',
+    root.parent / 'manuscripts/2026-12' / 'on-security.md': '9b01db9883391d38a29c61c6b7df307f9a2dd27f1661fe7a219e35a80b1d727c',
+    root.parent / 'manuscripts/2026-12-20' / 'on-security.md': '66b0a7d9a8e30dd29ef1264f121a11c23515e3f5498d414aad456e607b338041',
     root.parent / 'archive/2026-12/on-security.pdf': 'efcc5dddc5e14f5ab4d22d3d5959855081cd3aecce2c417ca52482150feb075d',
 }
 for path, expected in hashes.items():
     assert sha256(path.read_bytes()).hexdigest() == expected, path
 
 assert not list(root.rglob('*.pdf'))
+assert not list(root.rglob('*.md'))
 assert not (root/'assets/search.json').exists()
 
 class Links(HTMLParser):
@@ -37,7 +38,11 @@ docs={}
 for file in root.rglob('index.html'):
     name='/'+str(file.relative_to(root)).removesuffix('index.html')
     docs[name]=Links()
-    docs[name].feed(file.read_text(encoding='utf-8'))
+    html = file.read_text(encoding='utf-8')
+    footer = html.split('<footer>')[1].split('</footer>')[0]
+    assert re.findall(r'href="([^"]+)"', footer) == ['#main'], name
+    assert 'Markdown' not in html and 'on-security.md' not in html
+    docs[name].feed(html)
     docs[name].close()
 assert docs['/'].keys == docs[edition].keys == docs[original].keys
 

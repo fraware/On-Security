@@ -25,8 +25,15 @@ def asset_url(name):
     return f"/assets/{name}?v={digest}"
 
 
+COLOPHON = """<section id="about" aria-labelledby="colophon-title">
+<h2 id="colophon-title">Colophon</h2>
+<p>On Security is a treatise in five parts by <a href="https://mateopetel.xyz/" rel="author">Mateo Petel</a>, first published in December 2026.</p>
+</section>"""
+
+
 def page(title,desc,body,edition=CURRENT,kind=''):
     name = 'Mateo Petel'
+    about_url = '#about' if kind == 'reader' else '/#about'
     metadata = canonical = trigger = ''
     if kind == 'reader':
         canonical = f'<link rel="canonical" href="https://fraware.github.io/On-Security{edition}">'
@@ -44,12 +51,10 @@ def page(title,desc,body,edition=CURRENT,kind=''):
 <script defer src="{asset_url('site.js')}"></script></head>
 <body class="{kind}"><a class="skip" href="#main">Skip to text</a>
 <header><nav class="bar" aria-label="Main"><a class="brand" href="/">On Security</a>
-<a href="{contents_url}" {trigger}>Contents</a>
+<a href="{contents_url}" {trigger}>Contents</a><a href="{about_url}">About</a>
 </nav></header>
 {body}
-<footer><nav aria-label="Further reading"><a href="#main">Back to top</a>
-<a href="{edition}#principles">Fifteen principles</a><a href="{edition}#sources">Sources</a>
-<a href="{WORK}">Edition</a><a href="/about/">About</a></nav></footer>
+<footer><div class="credits"><span>© 2026 Mateo Petel</span><a href="#main">Back to top ↑</a></div></footer>
 <dialog id="citation" aria-labelledby="ct"><div class="topline"><h2 id="ct">Cite this manuscript</h2><button data-close>Close</button></div>
 <p id="cite-text"></p><div class="actions"><button id="copy-cite">Copy citation</button><button id="copy-link">Copy link</button></div><p role="status" id="copied"></p></dialog>
 <dialog id="source" aria-labelledby="rt"><div class="topline"><h2 id="rt">Source</h2><button data-close>Close</button></div><div id="source-body"></div></dialog>
@@ -61,7 +66,7 @@ heads = ['opening','part-1','part-2','part-3','part-4','part-5','principles','co
 def manuscript(edition):
     """Render one version with independent citation and section checks."""
     toc, paragraphs, sources, citations = [], [], {}, set()
-    md = (ROOT / edition[1:] / 'on-security.md').read_text(encoding='utf-8')
+    md = (ROOT.parent / 'manuscripts' / Path(edition).name / 'on-security.md').read_text(encoding='utf-8')
     md = md[:md.index('## Contents')] + md[md.index('## I   The object'):]
     def reference(match):
         nums = match[1].split(', ')
@@ -131,6 +136,7 @@ def reader(edition, toc, body):
 <div class="resume"></div></div>
 <nav class="register" aria-label="Five parts"><span>The text</span>{parts}</nav>
 <article id="text" data-citation="Petel, Mateo. On Security. {SUB}. {EDITIONS[edition]}.">{body}</article>
+{COLOPHON}
 </main>
 <dialog id="contents" aria-labelledby="tt">
 <div class="topline"><h2 id="tt">Contents</h2><button data-close>Close</button></div>
@@ -157,16 +163,11 @@ for edition in EDITIONS:
 record = f'''<main id="main" class="panel">
 <h1>Edition and citation</h1>
 <p>Petel, Mateo. On Security. {SUB}. {EDITIONS[CURRENT]}.</p>
-<p><a href="{CURRENT}">Read the dated edition</a> · <a href="{CURRENT}on-security.md" download>Markdown</a></p>
+<p><a href="{CURRENT}">Read the dated edition</a></p>
 <p>The revision of 20 December changes the opening paragraph. The <a href="{ORIGINAL}">original December manuscript</a> retains its own citation links.</p>
 <h2 id="contents-list">Contents</h2>{contents(current_toc, CURRENT)}</main>'''
 write(WORK+'index.html', page('On Security · Edition and citation', SUB, record))
 
-about = f'''<main id="main" class="panel"><h1>About On Security</h1>
-<p>How do we establish which decisions still bind a system as its software and the institutions responsible for it change?</p>
-<p>I am Mateo Petel. My research concerns the mathematical foundations of reliable autonomous systems.</p>
-<h2>Reading and citation</h2>
-<p>The <a href="{WORK}">edition record</a> identifies each version of the manuscript. For a direct link to a passage, select the paragraph mark beside the text.</p>
-<p>The <a href="{CURRENT}on-security.md">Markdown file</a> preserves the current text in a form suitable for study and comparison.</p>
-<p>My shorter writing appears in <a href="https://mateopetel.substack.com/">Critical Systems</a>. Further information about my research is available on <a href="https://mateopetel.xyz/">my personal website</a>.</p></main>'''
+# Retain the former About address for readers with bookmarks.
+about = f'<main id="main" class="panel"><h1>On Security</h1>{COLOPHON}</main>'
 write('about/index.html', page('About On Security', SUB, about))
