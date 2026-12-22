@@ -8,7 +8,9 @@ import re
 root = Path(__file__).parent / 'docs'
 original = '/editions/2026-12/'
 edition = '/editions/2026-12-20/'
+latest = '/editions/2026-12-22/'
 hashes = {
+    root.parent / 'manuscripts/2026-12-22/on-security.md': 'f4419eeb13383ef1e97d0f1c2533f3bcd7b407ae7ecfc80ad81a5c01ceb1fa87',
     root.parent / 'manuscripts/2026-12' / 'on-security.md': '9b01db9883391d38a29c61c6b7df307f9a2dd27f1661fe7a219e35a80b1d727c',
     root.parent / 'manuscripts/2026-12-20' / 'on-security.md': '66b0a7d9a8e30dd29ef1264f121a11c23515e3f5498d414aad456e607b338041',
     root.parent / 'archive/2026-12/on-security.pdf': 'efcc5dddc5e14f5ab4d22d3d5959855081cd3aecce2c417ca52482150feb075d',
@@ -44,18 +46,30 @@ for file in root.rglob('index.html'):
     assert 'Markdown' not in html and 'on-security.md' not in html
     docs[name].feed(html)
     docs[name].close()
-assert docs['/'].keys == docs[edition].keys == docs[original].keys
+assert docs['/'].keys == docs[latest].keys
+assert docs[edition].keys == docs[original].keys
 
 def article(route):
     page = (root / route[1:] / 'index.html').read_text(encoding='utf-8')
-    version = original if route == original else edition
+    version = latest if route == '/' else route
     assert f'rel="canonical" href="https://fraware.github.io/On-Security{version}"' in page
     assert 'id="search"' not in page
     return page.split('<article id="text"', 1)[1].split('>', 1)[1].split('</article>', 1)[0]
 
 current = article(edition)
 previous = article(original)
-assert article('/') == current
+for route in ('/', latest):
+    source = (root.parent / 'manuscripts/2026-12-22/on-security.md').read_text(encoding='utf-8')
+    prefix = './' if route == '/' else '../../'
+    text = source.replace('../../docs/assets/', prefix + 'assets/')
+    assert article(route) == text.split('\n\n', 4)[4]
+    assert article(route).count('<a href="https://') == 167
+    assert article(route).count(' title="') == 161
+    assert article(route).count('class="equation"') == 7
+    assert article(route).count('<img ') == 5
+    assert all(f's{i}' in docs[route].keys for i in range(1, 23))
+    assert all(f'principle-{i}' in docs[route].keys for i in range(1, 16))
+    assert 'chatgpt' not in article(route).lower()
 opening = re.compile(r'<p id="opening-p1" class="bodytext">.*?</p>')
 assert current != previous and opening.sub('', current) == opening.sub('', previous)
 assert len(re.findall(r'<(?:p|h2|h3) id=', current)) == 389
@@ -71,4 +85,4 @@ for name,page in docs.items():
         if point.fragment:assert point.fragment in docs[route].keys,href
 for prefix,n in [('s',22),('principle-',15),('ref-',121)]:
     assert all(prefix+str(i) in docs[edition].keys for i in range(1,n+1))
-print('Checked',count,'internal links. Only the opening paragraph differs across editions.')
+print('Checked',count,'internal links. Verified both archives and the inline edition.')
