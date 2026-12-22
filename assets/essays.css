@@ -1,0 +1,19 @@
+.mast .credit, article .credit {
+  font-size: .73em;
+  letter-spacing: .06em;
+  color: var(--soft);
+  margin: 1.6em 0;
+}
+.mast .credit:first-child {margin-top:0}
+.mast {padding-bottom:0}
+article .entry {margin:1em 0 .1em; font-size:1.13em}
+article .summary, article .guide {font-size:.87em; color:var(--soft)}
+article img {display:block; width:100%; height:auto; margin:1.7em auto .6em}
+article .caption {font-size:.76em; line-height:1.45; color:var(--soft); margin-bottom:2.6em}
+article .credit {border-top:1px solid var(--faint); padding-top:2.8em; margin-top:5em}
+article .essay {border:0; margin:.45em 0; padding:0}
+article p a {text-decoration:underline; text-decoration-color:#aaa}
+article p a:hover, article p a:focus-visible {text-decoration-color:currentColor}
+article .entry a {text-decoration:none}
+article .entry a:hover {text-decoration:underline}
+#book-contents {margin-top:1em}
